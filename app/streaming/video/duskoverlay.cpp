@@ -60,6 +60,7 @@ Menu::Menu(OverlayManager* manager) :
     m_HandleHot(false),
     m_Engaged(false),
     m_RestoreCapture(false),
+    m_TookLeftPress(false),
     m_HandleX(0.975f),
     m_HandleY(0.025f),
     m_VideoX0(0.0f),
@@ -758,7 +759,20 @@ bool Menu::handleMouseMotion(int x, int y, bool usable)
 
 bool Menu::handleMouseButton(int button, bool pressed, int x, int y, bool usable)
 {
-    if (!usable) {
+    // The release that completes a press we took is ours, whatever that
+    // press changed underneath us. Two things go wrong without it, and both
+    // read as the overlay being broken rather than as a stray click: a row
+    // that released the pointer has it taken straight back by
+    // click-to-capture, and a row that restored the capture sends the host a
+    // button-up it never saw pressed. Decided before `usable` for the second
+    // of those -- a restored relative capture makes the position meaningless
+    // and would return below without ever clearing the flag.
+    bool completing = button == SDL_BUTTON_LEFT && !pressed && m_TookLeftPress;
+    if (completing) {
+        m_TookLeftPress = false;
+    }
+
+    if (!usable && !completing) {
         return false;
     }
 
@@ -779,10 +793,15 @@ bool Menu::handleMouseButton(int button, bool pressed, int x, int y, bool usable
             m_DragMoved = false;
             m_DragOffsetX = x - hx;
             m_DragOffsetY = y - hy;
+            m_TookLeftPress = true;
             return true;
         }
 
         if (m_MenuOpen) {
+            // Claimed before activating rather than after: a row may close
+            // the menu, and then the line below would be reading a menu
+            // that is no longer open.
+            m_TookLeftPress = true;
             int item = itemAtPoint(x, y);
             if (item >= 0) {
                 activate(item);
@@ -808,6 +827,10 @@ bool Menu::handleMouseButton(int button, bool pressed, int x, int y, bool usable
             // A press and release without movement is a click, not a drag.
             toggleMenu();
         }
+        return true;
+    }
+
+    if (completing) {
         return true;
     }
 

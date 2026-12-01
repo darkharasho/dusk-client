@@ -212,6 +212,14 @@ private:
     /// what the user had rather than assuming.
     bool m_RestoreCapture;
 
+    /// Whether a left press was ours, so its release is ours too.
+    ///
+    /// A row that closes the menu leaves the button still down. By the time
+    /// it comes up the menu is gone, and without this the release falls
+    /// through to the click-to-capture path, which hands the pointer right
+    /// back -- which is Release the mouse appearing to do nothing at all.
+    bool m_TookLeftPress;
+
     // Normalised 0..1 anchor for the handle, so it survives a resolution
     // change.
     float m_HandleX;
