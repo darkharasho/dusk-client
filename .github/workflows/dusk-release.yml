@@ -63,7 +63,16 @@ jobs:
   package-macos:
     name: Package (macOS)
     needs: [setup, build-windows-macos]
-    runs-on: macos-latest
+    # The same image the macOS build asks for, rather than macos-latest.
+    # Twice in a row on dusk-v0.2.15 this job was never given a runner at
+    # all -- queued for fifteen minutes, cancelled with no step having
+    # started, and the whole release skipped -- while the build job beside
+    # it got a macos-26 runner both times. Whatever macos-latest points at
+    # for this repository is not being served, and a packaging job that
+    # cannot be scheduled fails every release silently from the outside.
+    # Pinning also keeps the hdiutil and tar below on the image the bundle
+    # was built on.
+    runs-on: macos-26
     steps:
       - uses: actions/download-artifact@v6
         with:
