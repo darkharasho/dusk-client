@@ -53,6 +53,8 @@ namespace DuskChannelPrivate { class Link; }
 // Whether the host runs Linux, in data1 (1 or 0), for the scroll workaround
 // in input/mouse.cpp.
 #define SDL_CODE_DUSK_HOST_LINUX 207
+// The host is a Mac; see SdlInputHandler::setHostIsMac for what that changes.
+#define SDL_CODE_DUSK_HOST_MAC 208
 
 class DuskChannel
 {

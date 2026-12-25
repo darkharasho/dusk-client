@@ -545,6 +545,35 @@ void SdlInputHandler::handleKeyEvent(SDL_KeyboardEvent* event)
     keyCode |= 0x8000;
     flags = shouldNotConvertToScanCodeOnServer ? SS_KBE_FLAG_NON_NORMALIZED : 0;
 
+#ifndef Q_OS_DARWIN
+    // Dusk fork: a Mac copies and pastes with Cmd, and Ctrl+C and Ctrl+V do
+    // nothing in most of its apps. Only left Ctrl is translated: in a
+    // terminal Ctrl+C stops the running command, nothing here can tell that
+    // one is in front, and right Ctrl leaves a way to press it. A game that
+    // has taken the pointer gets the keys as they were pressed.
+    //
+    // Sent whole on the press, so no order of letting go can leave Cmd held
+    // on the host. The release of the letter that follows is then a release
+    // of a key already up, which does nothing.
+    if (m_HostIsMac && m_AbsoluteMouseMode &&
+            event->state == SDL_PRESSED &&
+            (event->keysym.sym == SDLK_c || event->keysym.sym == SDLK_v) &&
+            modifiers == MODIFIER_CTRL &&
+            !(event->keysym.mod & KMOD_RCTRL)) {
+        const short leftControl = (short)0x80A2;
+        const short leftCommand = (short)0x805B;
+
+        LiSendKeyboardEvent2(leftControl, KEY_ACTION_UP, 0, 0);
+        LiSendKeyboardEvent2(leftCommand, KEY_ACTION_DOWN, MODIFIER_META | MODIFIER_EXTENDED, 0);
+        LiSendKeyboardEvent2(keyCode, KEY_ACTION_DOWN, MODIFIER_META, flags);
+        LiSendKeyboardEvent2(keyCode, KEY_ACTION_UP, MODIFIER_META, flags);
+        LiSendKeyboardEvent2(leftCommand, KEY_ACTION_UP, MODIFIER_EXTENDED, 0);
+        // Ctrl is still held here, so the host has to have it back.
+        LiSendKeyboardEvent2(leftControl, KEY_ACTION_DOWN, MODIFIER_CTRL, 0);
+        return;
+    }
+#endif
+
     // Track the key state so we always know which keys are down
     if (event->state == SDL_PRESSED) {
         m_KeysDown.insert(MAKE_KEYPRESS_STATE(keyCode, modifiers, flags));

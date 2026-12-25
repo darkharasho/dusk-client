@@ -241,6 +241,22 @@ void SdlInputHandler::setScrollPriming(bool enabled)
     }
 }
 
+void SdlInputHandler::setHostIsMac()
+{
+    m_HostIsMac = true;
+
+    SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
+                "Dusk: showing this machine's pointer, because the host is a Mac");
+
+    // Remembered rather than only applied, so it survives capture being
+    // dropped and taken again. Relative mode hides the pointer whatever this
+    // says, which is what a game that has taken it wants.
+    m_MouseCursorCapturedVisibilityState = SDL_ENABLE;
+    if (isCaptureActive() && !SDL_GetRelativeMouseMode()) {
+        SDL_ShowCursor(SDL_ENABLE);
+    }
+}
+
 // Sends one high-resolution scroll, split in two if the axis needs priming.
 //
 // Why (Dusk fork): on a Linux host under Wayland, X11 apps see the virtual

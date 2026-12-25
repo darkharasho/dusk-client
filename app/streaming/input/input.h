@@ -175,6 +175,13 @@ public:
     // Linux; see handleMouseWheelEvent for why.
     void setScrollPriming(bool enabled);
 
+    // Dusk fork: called when Dusk says the host is a Mac. Keeps this
+    // machine's pointer visible over the stream while the pointer is free,
+    // since a Mac's capture can leave its own out of the picture (the
+    // show-cursor combo still turns it off), and copies and pastes with Cmd
+    // when left Ctrl+C or Ctrl+V is pressed here.
+    void setHostIsMac();
+
     void notifyFocusGained();
 
     bool isCaptureActive();
@@ -307,6 +314,7 @@ private:
     int m_StreamHeight;
     bool m_AbsoluteMouseMode;
     bool m_ScrollPriming;
+    bool m_HostIsMac;
     bool m_PrimeNextScrollY;
     bool m_PrimeNextScrollX;
     bool m_AbsoluteTouchMode;

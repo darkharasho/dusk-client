@@ -30,6 +30,7 @@ SdlInputHandler::SdlInputHandler(StreamingPreferences& prefs, int streamWidth, i
       m_StreamHeight(streamHeight),
       m_AbsoluteMouseMode(prefs.absoluteMouseMode),
       m_ScrollPriming(false),
+      m_HostIsMac(false),
       m_PrimeNextScrollY(false),
       m_PrimeNextScrollX(false),
       m_AbsoluteTouchMode(prefs.absoluteTouchMode),

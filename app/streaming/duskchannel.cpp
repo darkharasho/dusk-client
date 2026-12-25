@@ -173,10 +173,13 @@ private:
             }
         }
         else if (type == "host_os") {
-            // Only Linux changes anything; any other name, including one
-            // from a newer Dusk, leaves the workaround off.
-            pushUserEvent(SDL_CODE_DUSK_HOST_LINUX,
-                          message.value("os").toString() == "linux" ? 1 : 0);
+            // Only Linux and macOS change anything; any other name, including
+            // one from a newer Dusk, leaves both workarounds off.
+            QString os = message.value("os").toString();
+            pushUserEvent(SDL_CODE_DUSK_HOST_LINUX, os == "linux" ? 1 : 0);
+            if (os == "macos") {
+                pushUserEvent(SDL_CODE_DUSK_HOST_MAC, 1);
+            }
         }
         else if (type == "clipboard") {
             // Only plain text is understood; other formats are from a newer
